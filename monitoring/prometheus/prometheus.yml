@@ -1,0 +1,24 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  # Every node that can serve the API. Local replicas are static; burst nodes are written by
+  # the controller to targets/*.json. Bind mounts may not forward file events, so poll as well.
+  - job_name: api-pool
+    static_configs:
+      - targets: ["api-1:8000", "api-2:8000"]
+        labels:
+          pool: local
+    file_sd_configs:
+      - files: ["/etc/prometheus/targets/*.json"]
+        refresh_interval: 5s
+
+  # The controller runs on the host and exposes its own state on :9105.
+  - job_name: controller
+    static_configs:
+      - targets: ["host.docker.internal:9105"]
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
