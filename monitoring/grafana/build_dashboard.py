@@ -36,14 +36,22 @@ def timeseries(title, targets, x, y, w, h=8, unit=None, max_value=None, step=Fal
     )
 
 
-def stat(title, expr, legend, x, w, text_mode="value"):
+def stat(title, expr, legend, x, w, text_mode="value", instant=False):
     panels.append(
         {
             "type": "stat",
             "title": title,
             "datasource": DS,
             "gridPos": {"x": x, "y": 0, "w": w, "h": 4},
-            "targets": [{"refId": "A", "expr": expr, "legendFormat": legend, "datasource": DS}],
+            "targets": [
+                {
+                    "refId": "A",
+                    "expr": expr,
+                    "legendFormat": legend,
+                    "datasource": DS,
+                    "instant": instant,
+                }
+            ],
             "options": {
                 "reduceOptions": {"calcs": ["lastNotNull"]},
                 "textMode": text_mode,
@@ -53,7 +61,7 @@ def stat(title, expr, legend, x, w, text_mode="value"):
     )
 
 
-stat("Controller state", "paas_controller_state == 1", "{{state}}", 0, 6, "name")
+stat("Controller state", "paas_controller_state == 1", "{{state}}", 0, 6, "name", instant=True)
 stat("Burst nodes routed", 'sum(paas_controller_pool_nodes{pool!="local"})', "burst", 6, 6)
 stat("Launching", "paas_controller_pending_nodes", "pending", 12, 6)
 stat("Draining", "paas_controller_draining_nodes", "draining", 18, 6)
@@ -97,8 +105,15 @@ timeseries(
         (
             "histogram_quantile(0.95, sum by (le, pool) "
             f'(rate(http_request_duration_seconds_bucket{{{POOL}, path="/work"}}[1m])))',
-            "{{pool}}",
-        )
+            "{{pool}} p95",
+        ),
+        (
+            "sum by (pool) "
+            f'(rate(http_request_duration_seconds_sum{{{POOL}, path="/work"}}[1m])) / '
+            "sum by (pool) "
+            f'(rate(http_request_duration_seconds_count{{{POOL}, path="/work"}}[1m]))',
+            "{{pool}} mean",
+        ),
     ],
     0, 20, 8, unit="s",
 )  # fmt: skip
@@ -111,8 +126,8 @@ timeseries(
     "HTTP 5xx per second",
     [
         (
-            f'sum by (pool, status) (rate(http_requests_total{{{POOL}, status=~"5.."}}[30s]))',
-            "{{pool}} {{status}}",
+            f'sum(rate(http_requests_total{{{POOL}, status=~"5.."}}[30s])) or vector(0)',
+            "5xx total",
         )
     ],
     16, 20, 8, unit="reqps",

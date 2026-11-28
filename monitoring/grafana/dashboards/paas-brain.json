@@ -35,7 +35,8 @@
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
-          }
+          },
+          "instant": true
         }
       ],
       "options": {
@@ -70,7 +71,8 @@
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
-          }
+          },
+          "instant": false
         }
       ],
       "options": {
@@ -105,7 +107,8 @@
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
-          }
+          },
+          "instant": false
         }
       ],
       "options": {
@@ -140,7 +143,8 @@
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
-          }
+          },
+          "instant": false
         }
       ],
       "options": {
@@ -382,7 +386,16 @@
         {
           "refId": "A",
           "expr": "histogram_quantile(0.95, sum by (le, pool) (rate(http_request_duration_seconds_bucket{job=\"api-pool\", path=\"/work\"}[1m])))",
-          "legendFormat": "{{pool}}",
+          "legendFormat": "{{pool}} p95",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (pool) (rate(http_request_duration_seconds_sum{job=\"api-pool\", path=\"/work\"}[1m])) / sum by (pool) (rate(http_request_duration_seconds_count{job=\"api-pool\", path=\"/work\"}[1m]))",
+          "legendFormat": "{{pool}} mean",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -466,8 +479,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (pool, status) (rate(http_requests_total{job=\"api-pool\", status=~\"5..\"}[30s]))",
-          "legendFormat": "{{pool}} {{status}}",
+          "expr": "sum(rate(http_requests_total{job=\"api-pool\", status=~\"5..\"}[30s])) or vector(0)",
+          "legendFormat": "5xx total",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
