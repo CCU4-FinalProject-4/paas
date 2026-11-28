@@ -164,7 +164,11 @@ dashboard = {
                 "datasource": DS,
                 "enable": True,
                 "iconColor": "orange",
-                "expr": "changes(paas_controller_scale_events_total[10s]) > 0",
+                "expr": (
+                    "(changes(paas_controller_scale_events_total[10s]) > 0)"
+                    " or ((paas_controller_scale_events_total > 0)"
+                    " unless (paas_controller_scale_events_total offset 10s))"
+                ),
                 "titleFormat": "scale {{direction}}",
                 "step": "5s",
             }
