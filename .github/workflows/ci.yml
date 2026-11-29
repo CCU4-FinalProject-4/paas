@@ -29,8 +29,8 @@ jobs:
 
       - name: ruff
         run: |
-          ruff check api tests
-          ruff format --check api tests
+          ruff check api tests controller
+          ruff format --check api tests controller
 
       - name: hadolint api
         uses: hadolint/hadolint-action@v3.5.0
@@ -45,6 +45,9 @@ jobs:
       - name: pytest
         working-directory: api
         run: pytest -q
+
+      - name: pytest controller
+        run: python -m pytest -q controller/tests
 
   build-push:
     needs: validate

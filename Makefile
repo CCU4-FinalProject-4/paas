@@ -65,3 +65,28 @@ lambda-test: api/.venv
 
 lambda-logs: api/.venv
 	$(PY) scripts/aws/lambda_ctl.py logs
+# Append to the Makefile. Recipes need real TAB characters.
+
+# Phase 3: telemetry stack and the controller ("The Brain")
+.PHONY: monitoring monitoring-down controller controller-local controller-test pool
+
+monitoring: ## Start Prometheus (:9090) and Grafana (:3000)
+	docker compose up -d prometheus grafana
+
+monitoring-down:
+	docker compose stop prometheus grafana
+
+controller-test: api/.venv ## Unit tests of the scaling policy and the router
+	api/.venv/bin/ruff check controller
+	api/.venv/bin/ruff format --check controller
+	api/.venv/bin/python -m pytest -q controller/tests
+
+controller-local: api/.venv ## Rehearse the loop with local containers as burst nodes (free)
+	CTRL_PROVIDER=local $(PY) -m controller.brain
+
+controller: api/.venv ## Real burst into AWS: run with ENV_FILE=.env.aws
+	# TAG defaults to "local", which does not exist on GHCR; burst nodes then use latest.
+	CTRL_PROVIDER=aws CTRL_IMAGE_TAG=$(if $(filter local,$(TAG)),latest,$(TAG)) $(PY) -m controller.brain
+
+pool: ## Show the live Nginx routing table (burst part)
+	docker exec paas-web cat /etc/nginx/upstreams/burst.conf || true

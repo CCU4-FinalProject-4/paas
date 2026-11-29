@@ -15,3 +15,7 @@ __pycache__/
 # Local docs and evidence captures (not versioned)
 docs/
 evidence/
+# Phase 3: runtime files written by the controller
+web/upstreams/*.conf
+monitoring/prometheus/targets/*.json
+controller/logs/
