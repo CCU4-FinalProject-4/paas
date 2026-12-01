@@ -6,4 +6,4 @@ class WorkUser(HttpUser):
 
     @task
     def work(self):
-        self.client.get("/api/work?ms=100", name="/api/work")
+        self.client.get("/api/work?ms=150", name="/api/work")
