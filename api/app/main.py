@@ -14,7 +14,7 @@ from .metrics import IN_PROGRESS, LATENCY, REQUESTS
 VISITS_COUNTER_ID = "counter#visits"
 SESSION_COOKIE = "session_id"
 
-app = FastAPI(title="paas-api", version=config.APP_VERSION)
+app = FastAPI(title="paas-api", version=config.APP_VERSION, telemetry={"logs": False})
 
 
 class ItemIn(BaseModel):
