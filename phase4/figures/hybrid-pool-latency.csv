@@ -1,0 +1,3 @@
+window_start_utc,window_end_utc,window_seconds,pool,request_count_estimate,mean_handler_ms,p50_handler_ms,p95_handler_ms
+2026-12-01T22:48:57Z,2026-12-01T22:51:50Z,173,aws,4034.7434,192.5669,180.9269,329.3228
+2026-12-01T22:48:57Z,2026-12-01T22:51:50Z,173,local,4037.5364,224.7962,203.5308,454.8342
